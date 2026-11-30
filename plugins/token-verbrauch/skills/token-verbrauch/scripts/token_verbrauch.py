@@ -140,6 +140,26 @@ def gruppe(eintrag: dict, nach: str) -> str:
     return eintrag["modell"]
 
 
+def projektnamen_kuerzen(namen: list[str]) -> tuple[dict[str, str], str]:
+    """Claude Code benennt Projektordner nach dem Pfad (C--Users-name-projekt-unterordner).
+    Der gemeinsame Anfang wird einmal genannt und in der Tabelle weggelassen, an einem '-' getrennt."""
+    if len(namen) < 2:
+        return {n: n for n in namen}, ""
+    praefix = os.path.commonprefix(namen)
+    if not all(n == praefix or n[len(praefix):len(praefix) + 1] in ("-", "") for n in namen):
+        praefix = praefix[: praefix.rfind("-") + 1] if "-" in praefix else ""
+    anzeige = {}
+    for n in namen:
+        rest = n[len(praefix):].lstrip("-")
+        anzeige[n] = rest if rest else "(Hauptordner)"
+    return anzeige, praefix.rstrip("-")
+
+
+def kuerzen(text: str, laenge: int) -> str:
+    """Zu lange Namen vorne kürzen: das Unterscheidende steht meist am Ende."""
+    return text if len(text) <= laenge else "…" + text[-(laenge - 1):]
+
+
 def mio(n: int) -> str:
     return f"{n / 1_000_000:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -196,15 +216,22 @@ def main() -> int:
     print(f"Claude-Code-Verbrauch, {zeitraum} — {len(eintraege)} Antworten, {len(sitzungen)} Sitzungen, "
           f"{len(tage)} aktive Tage, {dateien} Transkriptdateien")
     print(f"Preisstand {preise.get('_stand')}, Mio. Tokens, Schattenpreis = API-Listenpreis\n")
-    kopf = f"{args.nach:<28}{'Input':>9}{'Cache-W':>10}{'Cache-R':>11}{'Output':>9}{'Schattenpreis':>15}"
+    anzeige = {name: name for name in summen}
+    if args.nach == "projekt":
+        anzeige, praefix = projektnamen_kuerzen(list(summen))
+        if praefix:
+            print(f"Projektordner unter: {praefix}\n")
+    breite = min(max([len(n) for n in anzeige.values()] + [len(args.nach), 5]) + 2, 50)
+    kopf = f"{args.nach:<{breite}}{'Input':>9}{'Cache-W':>10}{'Cache-R':>11}{'Output':>9}{'Schattenpreis':>15}"
     print(kopf)
     print("-" * len(kopf))
     for name, g in sorted(summen.items(), key=lambda kv: (-kv[1]["usd"], kv[0]) if args.nach in ("modell", "projekt") else kv[0]):
         cw = g["cache_write_5m"] + g["cache_write_1h"]
         hinweis = f"  ({g['ohne_preis']} ohne Preis)" if g["ohne_preis"] else ""
-        print(f"{name[:27]:<28}{mio(g['input']):>9}{mio(cw):>10}{mio(g['cache_read']):>11}{mio(g['output']):>9}{usd(g['usd']):>15}{hinweis}")
+        print(f"{kuerzen(anzeige[name], breite - 2):<{breite}}{mio(g['input']):>9}{mio(cw):>10}"
+              f"{mio(g['cache_read']):>11}{mio(g['output']):>9}{usd(g['usd']):>15}{hinweis}")
     print("-" * len(kopf))
-    print(f"{'Summe':<28}{'':>39}{usd(gesamt_usd):>15}")
+    print(f"{'Summe':<{breite}}{'':>39}{usd(gesamt_usd):>15}")
     if tage:
         je_tag = gesamt_usd / len(tage)
         print(f"\nJe aktivem Tag {usd(je_tag)} · hochgerechnet auf 30 Tage {usd(gesamt_usd / max((args.tage if not args.alles else len(tage)), 1) * 30)}")

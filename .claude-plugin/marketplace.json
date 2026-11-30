@@ -17,7 +17,7 @@
       "name": "token-verbrauch",
       "source": "./plugins/token-verbrauch",
       "description": "Token-Verbrauch aus den lokalen Claude-Code-Transkripten und Schattenpreis (API-Gegenwert) je Modell, Tag, Monat oder Projekt.",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   ]
 }
