@@ -12,6 +12,12 @@
       "source": "./plugins/motion",
       "description": "Erklärvideos und Motion Graphics aus reinem JavaScript: MP4 und interaktive HTML-Seite, optional 3D, Stimme (ElevenLabs) und Untertitel.",
       "version": "1.0.0"
+    },
+    {
+      "name": "token-verbrauch",
+      "source": "./plugins/token-verbrauch",
+      "description": "Token-Verbrauch aus den lokalen Claude-Code-Transkripten und Schattenpreis (API-Gegenwert) je Modell, Tag, Monat oder Projekt.",
+      "version": "1.0.0"
     }
   ]
 }

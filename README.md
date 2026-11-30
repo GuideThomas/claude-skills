@@ -1,5 +1,10 @@
 # Skills für Claude Code
 
+| Plugin | Wozu |
+|---|---|
+| [motion](#motion--erklärvideos-aus-code) | Erklärvideos und Motion Graphics aus reinem JavaScript |
+| [token-verbrauch](#token-verbrauch--was-kostet-meine-nutzung-eigentlich) | Token-Verbrauch und Schattenpreis aus den eigenen Claude-Code-Sitzungen |
+
 ## motion — Erklärvideos aus Code
 
 Claude baut damit Motion-Graphics- und Erklärvideos aus reinem JavaScript: als MP4 und als
@@ -55,3 +60,37 @@ Unter Windows 11: Anlegen, Storyboard, MP4-Export, 3D. macOS und Linux sollten g
 sind aber ungeprüft.
 
 Three.js 0.185.1 liegt unverändert bei (MIT-Lizenz, `engine/three/LICENSE`).
+
+## token-verbrauch — was kostet meine Nutzung eigentlich?
+
+Ein Claude-Abo rechnet nicht in Tokens ab, sondern in Zeitfenstern. Wer Abo, API und lokale KI
+vergleichen will, braucht trotzdem eine Zahl. Claude Code speichert jede Sitzung lokal mit den
+Token-Zahlen jeder Antwort. Dieses Plugin zählt sie zusammen und rechnet den **Schattenpreis**
+aus: was dieselbe Nutzung über die API gekostet hätte, je Modell, Tag, Monat oder Projekt.
+
+### Installation
+
+```
+/plugin marketplace add GuideThomas/claude-skills
+/plugin install token-verbrauch@claude-skills
+```
+
+Danach Claude Code einmal neu starten. Voraussetzung ist Python 3.8 oder neuer, ohne Zusatzpakete.
+
+### Benutzung
+
+```
+/token-verbrauch:token-verbrauch letzte 30 Tage je Modell
+```
+
+Oder ohne Befehl: „Wie viel habe ich diesen Monat an Tokens verbraucht?“, „Was hätte das über die
+API gekostet?“, „Lohnt sich lokale KI für mich?“.
+
+### Was man wissen sollte
+
+- **Cache-Lesen ist fast immer der größte Posten.** In langen Sitzungen liest jede Antwort den ganzen
+  bisherigen Verlauf erneut. Ein lokales Modell müsste diesen Kontext genauso verarbeiten.
+- Gezählt wird nur, was auf diesem Rechner in Claude Code lief (Terminal, Desktop-App, IDE). Ob Claude
+  Cowork seine Sitzungen ebenso lokal ablegt, ist ungeprüft.
+- Die Preise stehen mit Stand-Datum in `scripts/preise.json` und lassen sich dort nachziehen.
+- Liest nur, schreibt nichts, schickt nichts ins Netz.

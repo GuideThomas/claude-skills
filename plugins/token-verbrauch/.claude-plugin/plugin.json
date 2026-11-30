@@ -1,0 +1,9 @@
+{
+  "name": "token-verbrauch",
+  "version": "1.0.0",
+  "description": "Token-Verbrauch aus den lokalen Claude-Code-Transkripten zusammenzählen und den Schattenpreis ausrechnen: was dieselbe Nutzung über die API gekostet hätte, je Modell, Tag, Monat oder Projekt.",
+  "author": {
+    "name": "Thomas Winkler"
+  },
+  "keywords": ["tokens", "kosten", "abo", "schattenpreis", "roi", "lokale-ki"]
+}
