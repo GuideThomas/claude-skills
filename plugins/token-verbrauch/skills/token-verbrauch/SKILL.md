@@ -36,6 +36,7 @@ ihren Token-Zahlen. Dieser Skill zählt sie zusammen und bewertet sie mit den AP
   Ordner lassen sich mit `--pfad` dazunehmen.
 - Preise stehen in `scripts/preise.json` mit Stand-Datum. Vor einer Entscheidung auf der Preisseite von
   Anthropic nachsehen und die Datei nachziehen. Modelle ohne Preis werden als „ohne Preis“ ausgewiesen.
+  Ausgaben mit „Preisstand 2026-11-30“ rechnen Opus 5.6 mit dem Preis von Opus 5 und liegen dafür rund 70 % zu hoch.
 
 ## Grenzen
 

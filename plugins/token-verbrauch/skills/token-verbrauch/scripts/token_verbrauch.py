@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import os
 import sys
 from collections import defaultdict
@@ -43,11 +44,12 @@ def preise_laden(pfad: Path) -> dict:
 
 
 def preis_fuer(modell: str, preise: dict) -> dict | None:
-    """Längster passender Präfix, damit z. B. ein Datumsanhang am Modellnamen nicht stört."""
-    treffer = [k for k in preise["modelle"] if modell == k or modell.startswith(k + "-")]
-    if not treffer:
-        return None
-    return preise["modelle"][max(treffer, key=len)]
+    """Preis zum Modellnamen; erlaubt ist nur ein Datumsanhang (-JJJJMMTT).
+
+    Kein allgemeiner Präfixvergleich: claude-opus-5-6 bekäme sonst still den Preis von
+    claude-opus-5. Ein unbekanntes Modell gilt als „ohne Preis“ und wird so ausgewiesen.
+    """
+    return preise["modelle"].get(re.sub(r"-\d{8}$", "", modell))
 
 
 def tokens_aus_usage(u: dict) -> dict:
@@ -69,6 +71,9 @@ def tokens_aus_usage(u: dict) -> dict:
 def kosten(t: dict, p: dict | None, fast: bool, fast_faktor: float) -> float | None:
     if p is None:
         return None
+    ab = p.get("ab_prompt")
+    if ab and sum(t[k] for k in KATEGORIEN if k != "output") > ab["ueber"]:
+        p = ab
     satz = {
         "input": p["input"],
         "cache_write_5m": p["input"] * 1.25,
